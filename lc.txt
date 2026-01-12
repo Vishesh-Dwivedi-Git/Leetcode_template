@@ -1,0 +1,145 @@
+#include <bits/stdc++.h>
+#include <ext/pb_ds/assoc_container.hpp>
+using namespace __gnu_pbds;
+using namespace std;
+
+#define ff first
+#define ss second
+#define int long long
+#define pb push_back
+#define mp make_pair
+#define pii pair<int, int>
+#define vi vector<int>
+#define mii map<int, int>
+#define pqb priority_queue<int>
+#define pqs priority_queue<int, vi, greater<int>>
+#define setbits(x) __builtin_popcountll(x)
+#define zrobits(x) __builtin_ctzll(x)
+#define mod 1000000007
+#define inf 1e18
+#define ps(x, y) fixed << setprecision(y) << x
+#define mk(arr, n, type) type *arr = new type[n];
+#define w(x)  \
+    int x;    \
+    cin >> x; \
+    while (x--)
+
+mt19937 rng(chrono::steady_clock::now().time_since_epoch().count());
+
+typedef tree<int, null_type, less<int>, rb_tree_tag, tree_order_statistics_node_update> pbds;
+
+// ==================== NUMBER THEORY UTILITIES ====================
+
+const int MAXN = 1e6 + 10;
+int spf[MAXN];  // Smallest Prime Factor sieve
+
+void sieve() {
+    for (int i = 0; i < MAXN; i++) spf[i] = i;
+    for (int i = 2; i * i < MAXN; i++) {
+        if (spf[i] == i) {
+            for (int j = i * i; j < MAXN; j += i) {
+                if (spf[j] == j) spf[j] = i;
+            }
+        }
+    }
+}
+
+vector<int> factorize(int x) {
+    vector<int> factors;
+    while (x > 1) {
+        int p = spf[x];
+        while (x % p == 0) {
+            factors.pb(p);
+            x /= p;
+        }
+    }
+    return factors;
+}
+
+map<int, int> primeFactors(int x) {
+    map<int, int> factors;
+    while (x > 1) {
+        int p = spf[x];
+        int cnt = 0;
+        while (x % p == 0) {
+            cnt++;
+            x /= p;
+        }
+        factors[p] = cnt;
+    }
+    return factors;
+}
+
+vector<int> allDivisors(int x) {
+    vector<int> divisors;
+    for (int i = 1; i * i <= x; i++) {
+        if (x % i == 0) {
+            divisors.pb(i);
+            if (i != x / i) divisors.pb(x / i);
+        }
+    }
+    sort(divisors.begin(), divisors.end());
+    return divisors;
+}
+
+// ==================== GCD & LCM ====================
+int gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); }
+int lcm(int a, int b) { return a / gcd(a, b) * b; }
+
+// ==================== EULER TOTIENT ====================
+int phi[MAXN];
+
+void computePhi() {
+    for (int i = 0; i < MAXN; i++) phi[i] = i;
+    for (int p = 2; p < MAXN; p++) {
+        if (spf[p] == p) {  // p is prime
+            for (int j = p; j < MAXN; j += p) {
+                phi[j] = phi[j] / p * (p - 1);
+            }
+        }
+    }
+}
+
+// ==================== MODULAR INVERSE ====================
+int modInverse(int a, int m = mod) {
+    int m0 = m, t, q;
+    int x0 = 0, x1 = 1;
+    if (m == 1) return 0;
+    while (a > 1) {
+        q = a / m;
+        t = m;
+        m = a % m;
+        a = t;
+        t = x0;
+        x0 = x1 - q * x0;
+        x1 = t;
+    }
+    if (x1 < 0) x1 += m0;
+    return x1;
+}
+
+// Fast exponentiation
+int power(int a, int b, int m = mod) {
+    int res = 1;
+    a %= m;
+    while (b > 0) {
+        if (b & 1) res = (res * a) % m;
+        a = (a * a) % m;
+        b >>= 1;
+    }
+    return res;
+}
+
+void c_p_c() {
+    ios_base::sync_with_stdio(0);
+    cin.tie(0);
+    cout.tie(0);
+    sieve();           // Precompute SPF
+    computePhi();      // Precompute Euler's totient
+}
+
+int32_t main() {
+    c_p_c();
+    // Your code here
+    return 0;
+}
